@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>ZERO BAD LAUNCHER</title>
+<style>
+/* Biru Yale */
+:root{--bg:#0d1526;--side:#0f1a30;--card:#15213a;--line:#263a5c;--accent:#0f4d92;--hi:#4a90e2;--text:#f1f2ff;--mute:#9aa6c4;--danger:#e5484d;--ok:#3aa65c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:14px "Segoe UI",sans-serif;height:100vh;display:grid;grid-template-rows:56px 92px 1fr 34px;overflow:hidden;user-select:none}
+header{--wails-draggable:drag;display:flex;align-items:center;gap:10px;padding:0 6px 0 20px;background:var(--side);border-bottom:1px solid var(--line)}
+header b{font:700 22px Bahnschrift,"Segoe UI",sans-serif;margin-right:14px;white-space:nowrap}
+header b em{font-style:normal;color:var(--hi)}
+header button,header input{--wails-draggable:no-drag}
+header #name{width:170px}
+button,input,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+button{cursor:pointer;transition:background .12s,border-color .12s}
+:focus-visible{outline:2px solid var(--hi)}
+/* tombol lokasi di header: netral, melebar kalau sudah diisi */
+.loc{max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mute);font-size:13px}
+.loc.set{color:var(--text);border-color:var(--line)}
+.loc:hover{border-color:var(--hi);color:var(--text)}
+/* tombol bundar ikon: gear, minimize, close */
+.icon-btn{--wails-draggable:no-drag;width:34px;height:34px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border-color:transparent;font-size:16px}
+#set:hover{background:var(--card);border-color:var(--line)}
+#min:hover{background:#2a3a5c}
+#close{color:#fff}
+#close:hover{background:var(--danger);border-color:var(--danger)}
+.banner{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 28px;overflow:hidden;background:#000}
+.banner img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:.55;filter:saturate(1.15)}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d1526cc,transparent 55%,#0d1526cc)}
+.banner>*:not(img){position:relative;z-index:1}
+main{display:grid;grid-template-columns:290px 1fr;min-height:0}
+aside{background:var(--side);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+#list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#list button{text-align:left;overflow-wrap:anywhere;border-radius:10px}
+#list button.on{border-color:var(--hi);box-shadow:inset 4px 0 var(--hi);background:#1a2a48}
+small{display:block;color:var(--mute)}
+input{width:100%}
+section{padding:26px 30px;overflow:auto}
+h1{font:700 34px/1.15 Bahnschrift,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+dl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+dt{color:var(--mute)}dd{font:600 26px Bahnschrift,sans-serif}
+#bars{display:flex;gap:4px;height:46px;align-items:flex-end;margin-bottom:16px}
+#bars i{flex:1;max-width:28px;background:var(--hi);border-radius:3px}
+.act{display:flex;gap:10px}
+#play{flex:1;font-size:19px;padding:14px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;border-radius:10px}
+#play:hover{background:#13599e}
+#del{border-radius:10px;color:var(--danger);border-color:#4a2327}
+#del:hover{background:#2a1518;border-color:var(--danger)}
+#msg{min-height:20px;margin-top:12px;color:var(--hi)}
+dialog{margin:auto;width:460px;background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px}
+dialog::backdrop{background:#000a}
+dialog h2{display:flex;align-items:center;gap:8px;font:700 19px Bahnschrift,"Segoe UI",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+label{display:block;color:var(--mute);margin-bottom:6px;font-size:13px}
+.row{display:flex;gap:8px}select{width:100%}
+#ok{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;border-radius:8px}
+#ok:hover{background:#13599e}
+footer{display:flex;justify-content:center;align-items:center;gap:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer a{color:var(--hi);cursor:pointer}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+</style></head><body>
+<header>
+ <b><img src="logo.png" alt="OBAD" style="height:20px;vertical-align:-2px"> <em>LAUNCHER</em></b>
+ <input id="name" placeholder="Nama_Belakang" maxlength="20" aria-label="Nama karakter">
+ <button id="pick" class="loc" aria-label="Lokasi folder GTA San Andreas">Lokasi GTA</button>
+ <button id="asi" class="loc" aria-label="Folder plugin ASI">ASI</button>
+ <span style="margin-left:auto"></span>
+ <button id="set" class="icon-btn" aria-label="Pengaturan" title="Pengaturan">⚙</button>
+ <button id="min" class="icon-btn" aria-label="Kecilkan" title="Kecilkan">&#x2013;</button>
+ <button id="close" class="icon-btn" aria-label="Tutup" title="Tutup">&#x2715;</button>
+</header>
+<div class="banner"><img class="bg" src="banner.gif" alt=""><img src="logo.png" alt="OBAD" style="width:220px;margin-bottom:8px"><span>Satu launcher untuk semua server SA-MP</span></div>
+<main>
+<aside>
+ <div id="list"></div>
+ <input id="sname" placeholder="Nama server" maxlength="40" aria-label="Nama server">
+ <input id="saddr" placeholder="IP:port" aria-label="Alamat server">
+ <button id="add">Simpan server</button>
+</aside>
+<section>
+ <h1 id="title">Belum ada server</h1><small id="sub">Simpan server di panel kiri</small>
+ <dl><div><dt>Pemain</dt><dd id="players">-</dd></div><div><dt>Ping</dt><dd id="ping">-</dd></div><div><dt>Jitter</dt><dd id="jitter">-</dd></div><div><dt>Loss</dt><dd id="loss">-</dd></div></dl>
+ <div id="bars" aria-label="Riwayat ping"></div>
+ <div class="act"><button id="play">Connect</button><button id="del">Hapus server</button></div>
+ <p id="msg" role="status"></p>
+</section>
+</main>
+<footer><span>Copyright by ADAM GANTENG</span><a id="git" tabindex="0">Source code di GitHub</a></footer>
+<dialog id="dlg">
+ <h2>⚙ Pengaturan</h2>
+ <div class="card">
+  <label for="refresh">Perbarui status server setiap</label>
+  <select id="refresh"><option value="5">5 detik</option><option value="10">10 detik</option><option value="30">30 detik</option></select>
+ </div>
+ <div class="card">
+  <label>Folder GTA San Andreas</label>
+  <small id="dirInfo" style="margin-bottom:8px">Belum dipilih</small>
+  <button id="pick2" style="width:100%">Ganti folder GTA</button>
+ </div>
+ <div class="card">
+  <label>Folder plugin ASI (dimuat otomatis saat Connect)</label>
+  <small id="asiInfo" style="margin-bottom:8px">Belum dipilih</small>
+  <div class="row"><button id="asi2" style="flex:1">Ganti folder ASI</button><button id="asiClear">Lepas</button></div>
+ </div>
+ <div class="row" style="margin-top:18px;justify-content:flex-end">
+  <button id="ok">Simpan Pengaturan</button>
+ </div>
+</dialog>
+<script>
+// Isi dengan alamat repo GitHub kamu.
+const GITHUB='';
+const $=id=>document.getElementById(id);
+addEventListener('load',async()=>{
+ const app=window.go.main.App, c=await app.Load();
+ c.servers=(c.servers||[]).filter(s=>s.addr); c.refresh=c.refresh||10;
+ let sel=0,timer,turn=0,hist=[];
+ const say=t=>$('msg').textContent=t;
+ const save=()=>app.Save(c).catch(say);
+ function draw(){
+  $('list').replaceChildren(...c.servers.map((s,i)=>{
+   const b=document.createElement('button'), a=document.createElement('small');
+   b.textContent=s.name; a.textContent=s.addr; b.append(a); b.className=i===sel?'on':'';
+   b.onclick=()=>{sel=i;hist=[];$('bars').replaceChildren();say('');draw()}; return b}));
+  const s=c.servers[sel];
+  $('title').textContent=s?s.name:'Belum ada server';
+  $('sub').textContent=s?s.addr:'Simpan server di panel kiri';
+  for(const i of ['players','ping','jitter','loss'])$(i).textContent='-';
+  status();
+ }
+ async function status(){
+  clearTimeout(timer);
+  const mine=++turn, s=c.servers[sel]; if(!s)return;
+  const r=await app.Status(s.addr); if(mine!==turn)return;
+  $('sub').textContent=s.addr+(r.online?', online: '+r.host:', tidak merespons');
+  $('players').textContent=r.online?r.players+'/'+r.max:'-';
+  const ok=r.loss<100;
+  $('ping').textContent=ok?r.ping+' ms':'-'; $('jitter').textContent=ok?r.jitter+' ms':'-'; $('loss').textContent=r.loss+'%';
+  if(ok){hist=[...hist,r.ping].slice(-30);const m=Math.max(...hist,1);$('bars').replaceChildren(...hist.map(p=>{const e=document.createElement('i');e.style.height=Math.max(8,p/m*100)+'%';e.title=p+' ms';return e}))}
+  timer=setTimeout(status,c.refresh*1000);
+ }
+ $('add').onclick=()=>{
+  const addr=$('saddr').value.trim();
+  if(!/^[A-Za-z0-9.-]+:\d{1,5}$/.test(addr))return say('Alamat server harus IP:port, contoh 127.0.0.1:7777');
+  const s={name:$('sname').value.trim()||addr,addr}, i=c.servers.findIndex(x=>x.addr===addr);
+  if(i<0){c.servers.push(s);sel=c.servers.length-1}else{c.servers[i]=s;sel=i}
+  $('sname').value=$('saddr').value=''; say('Server disimpan.'); save(); draw();
+ };
+ $('del').onclick=()=>{if(!c.servers[sel])return; c.servers.splice(sel,1); sel=0; say('Server dihapus.'); save(); draw()};
+ $('play').onclick=async()=>{
+  const s=c.servers[sel]; if(!s)return say('Simpan server dulu.');
+  if(!c.name||!c.dir)return say('Isi nama karakter dan pilih Lokasi GTA di bagian atas.');
+  try{await app.Play(c.name,c.dir,s.addr);say('Game dibuka.')}catch(e){say(e)}
+ };
+ function refreshLocs(){
+  $('pick').textContent=c.dir||'Lokasi GTA'; $('pick').classList.toggle('set',!!c.dir); $('pick').title=c.dir||'Pilih folder GTA San Andreas';
+  $('asi').textContent=c.asiDir?'ASI: '+c.asiDir.split(/[\\/]/).pop():'ASI'; $('asi').classList.toggle('set',!!c.asiDir); $('asi').title=c.asiDir||'Pilih folder plugin .asi';
+  $('dirInfo').textContent=c.dir||'Belum dipilih';
+  $('asiInfo').textContent=c.asiDir||'Belum dipilih';
+ }
+ async function pickDir(){const d=await app.PickFolder(); if(d){c.dir=d;refreshLocs();save();say('Folder GTA disimpan.')}}
+ async function pickAsi(){const d=await app.PickFolder(); if(d){c.asiDir=d;refreshLocs();save();say('Folder ASI disimpan.')}}
+ $('pick').onclick=pickDir; $('pick2').onclick=pickDir;
+ $('asi').onclick=pickAsi; $('asi2').onclick=pickAsi;
+ $('asi').oncontextmenu=e=>{e.preventDefault();c.asiDir='';refreshLocs();save();say('Folder ASI dilepas.')};
+ $('asiClear').onclick=()=>{c.asiDir='';refreshLocs();save();say('Folder ASI dilepas.')};
+ refreshLocs();
+ $('name').value=c.name||'';
+ $('name').onchange=()=>{c.name=$('name').value.trim();save();say('Nama disimpan.')};
+ $('set').onclick=()=>{$('refresh').value=c.refresh||10;$('dlg').showModal()};
+ $('ok').onclick=()=>{c.refresh=+$('refresh').value;save();$('dlg').close();status()};
+ $('git').onclick=()=>GITHUB?runtime.BrowserOpenURL(GITHUB):say('Link GitHub belum diisi.');
+ $('min').onclick=()=>runtime.WindowMinimise(); $('close').onclick=()=>runtime.Quit();
+ draw();
+});
+</script></body></html>
