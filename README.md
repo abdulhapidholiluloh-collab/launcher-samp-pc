@@ -74,4 +74,5 @@ This is an unofficial project. It is not affiliated with or endorsed by Rockstar
 
 ## Credits
 
-Copyright © 2026 ADAM GANTENG
+
+
